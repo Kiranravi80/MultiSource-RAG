@@ -1,0 +1,31 @@
+version: "3.9"
+
+# NOTE: This stack runs the backend + frontend only. MongoDB is expected to
+# be your Atlas free-tier (M0) cluster — set MONGODB_URI in .env accordingly.
+# (No local mongo container is included since the project is designed
+# around MongoDB Atlas Vector Search, which local mongod does not support.)
+
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    volumes:
+      - ./backend:/app
+      - backend_data:/app/.data
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+
+volumes:
+  backend_data:
